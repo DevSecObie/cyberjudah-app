@@ -54,6 +54,8 @@ import { useBookAndVersionSelector } from './BookSelectorSheet/BookSelectorSheet
 import PassageExportSheet from './passageExport/PassageExportSheet'
 import { VerseSelectorPopup } from './VerseSelectorPopup'
 import { shouldShowBibleBackButton } from './bibleHeaderNavigation'
+import { isSiteEmbed } from '~features/app/siteEmbed'
+import SiteBackButton from '~features/app/SiteBackButton'
 import { getPassagePreviewMenuActions } from './passagePreviewPresentation'
 import { isStrongCapableBibleVersion } from '~helpers/strongBiblePublications'
 import StrongMark from './StrongMark'
@@ -110,11 +112,14 @@ const Header = ({
   const displayMode = useAtomValue(parallelDisplayModeAtom)
   const setDisplayMode = useSetAtom(parallelDisplayModeAtom)
   const canGoBackInStack = useCanGoBackInStack()
-  const hasBackButton = shouldShowBibleBackButton({
-    isFormSheet,
-    isInTab,
-    canGoBackInStack,
-  })
+  // Inside the CyberJudah site, the site's own Back leads out of the reader.
+  const hasBackButton =
+    !isSiteEmbed &&
+    shouldShowBibleBackButton({
+      isFormSheet,
+      isInTab,
+      canGoBackInStack,
+    })
   const openInNewTab = useOpenInNewTab()
 
   // Bookmark ref
@@ -570,7 +575,9 @@ const Header = ({
         className="overflow-hidden border-continuous mx-auto items-center w-[100%]"
         style={{ maxWidth: PAGE_CONTENT_MAX_WIDTH }}
       >
-        {hasBackButton ? (
+        {isSiteEmbed ? (
+          <SiteBackButton />
+        ) : hasBackButton ? (
           <Back
             onGoBack={() => {
               setIsFullScreenBible(false)

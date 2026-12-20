@@ -8,6 +8,7 @@ import {
   workspaceSidebarVariant,
 } from '~features/app-switcher/utils/useResponsiveWorkspace'
 import { resolveWorkspaceLayout } from './workspaceLayoutPolicy'
+import { isSiteEmbed } from '~features/app/siteEmbed'
 export { WORKSPACE_ROUTE_PANEL_WIDTH } from './workspaceLayoutPolicy'
 
 export const WORKSPACE_ROUTE_PANEL_BREAKPOINT = 768
@@ -54,7 +55,8 @@ export function useWorkspaceRoutePanel() {
   const preferredPanelWidth = useAtomValue(workspacePanelWidthAtom)
   const segments = useSegments()
   const state = useRootNavigationState()
-  const enabled = Platform.OS === 'web' && width >= WORKSPACE_ROUTE_PANEL_BREAKPOINT
+  // On the CyberJudah site the reader is the whole page, never a side panel.
+  const enabled = !isSiteEmbed && Platform.OS === 'web' && width >= WORKSPACE_ROUTE_PANEL_BREAKPOINT
   const open = enabled && panelRoutes.has(segments[0] as string)
   const { sidebarDocked, panelWidth } = resolveWorkspaceLayout({
     // The inset panel gives up its frame gap on both sides.

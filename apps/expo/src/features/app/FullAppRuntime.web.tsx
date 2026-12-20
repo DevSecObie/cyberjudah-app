@@ -7,6 +7,9 @@ import {
   workspacePanelResizingAtom,
 } from '~navigation/useWorkspaceRoutePanel'
 import WorkspaceLayout from '~features/app-switcher/WorkspaceLayout'
+import { WorkspaceHeaderInsetProvider } from '~features/app-switcher/workspaceHeaderInset'
+import { isSiteEmbed } from '~features/app/siteEmbed'
+import type { ReactNode } from 'react'
 import * as Sentry from '@sentry/react-native'
 import { Stack, useLocalSearchParams, usePathname, useSegments } from 'expo-router'
 import { useEffect, useRef } from 'react'
@@ -33,6 +36,12 @@ import ColorChangeModal from '~common/ColorChangeModal'
 import ColorPickerModal from '~common/ColorPickerModal'
 import DockedClassPlayer from '~features/passageMediaLibrary/DockedClassPlayer'
 import UnifiedTagsModal from '~common/UnifiedTagsModal'
+
+// Inside the CyberJudah site: the reader alone, without the workspace's sidebar and panels.
+const SiteEmbedFrame = ({ children }: { children: ReactNode }) => (
+  <WorkspaceHeaderInsetProvider value={0}>{children}</WorkspaceHeaderInsetProvider>
+)
+const Frame = isSiteEmbed ? SiteEmbedFrame : WorkspaceLayout
 
 const NavigationTracking = () => {
   const pathname = usePathname()
@@ -76,12 +85,12 @@ const FullAppRuntime = ({ theme }: { theme: Theme }) => {
             <StrongAudioProvider>
               <InitHooks />
               <NavigationTracking />
-              <WorkspaceLayout>
+              <Frame>
                 <Stack
                   screenOptions={{
                     headerShown: false,
                     contentStyle: {
-                      marginRight: panel.open ? panel.reservedWidth : 0,
+                      marginRight: !isSiteEmbed && panel.open ? panel.reservedWidth : 0,
                       ...{
                         transitionProperty: 'margin-right',
                         transitionDuration: panelResizing ? '0ms' : '240ms',
@@ -109,7 +118,7 @@ const FullAppRuntime = ({ theme }: { theme: Theme }) => {
                     options={createFormSheetOptions(theme, { sheetAllowedDetents: [1] })}
                   />
                 </Stack>
-              </WorkspaceLayout>
+              </Frame>
               <ConfirmDialogHost />
               <ThemedToaster />
               <WorkspaceAnalytics />

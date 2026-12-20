@@ -6,6 +6,7 @@ import { BibleRouteScreen, type BibleRouteInput } from '~features/bible/BibleScr
 import { buildPublicBiblePath, parsePublicBibleRoute } from '~features/bible/publicBibleRoutes'
 import ResourceUnavailableView from '~features/resources/ResourceUnavailableView'
 import { createPublicBibleNavigation } from '~features/bible/publicBibleNavigation'
+import { isSiteEmbed } from '~features/app/siteEmbed'
 
 const firstString = (value: string | string[] | undefined): string | undefined =>
   Array.isArray(value) ? value[0] : value
@@ -55,6 +56,14 @@ const PublicBibleRoute = () => {
       : undefined
 
   const passage = route.passage
+  // On the CyberJudah site the site's Bible tab reopens the chapter last read here.
+  if (isSiteEmbed && typeof window !== 'undefined') {
+    try {
+      window.localStorage.setItem('cj-bible', canonicalPath)
+    } catch {
+      // Private browsing: the Bible tab opens Genesis instead.
+    }
+  }
   const focusVerses = passage
     ? Array.from(
         { length: (passage.endVerse ?? passage.startVerse) - passage.startVerse + 1 },
@@ -76,7 +85,8 @@ const PublicBibleRoute = () => {
         chapter: route.chapter,
         verse: passage?.startVerse,
         focusVerses,
-        contextDisplayMode: passage ? 'focused' : 'fullChapter',
+        // The site opens a verse inside its whole chapter, scrolled to it.
+        contextDisplayMode: passage && !isSiteEmbed ? 'focused' : 'fullChapter',
         strongMode,
         interlinearMode: route.presentation === 'interlinear' ? 'interlinear' : undefined,
         interlinearLocale: route.glossLanguage,
